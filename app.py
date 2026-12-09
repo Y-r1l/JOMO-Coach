@@ -98,6 +98,59 @@ def simulation_mode():
         print("Please enter a valid number.")
 
 
+def goal_mode():
+    numeric, categorical = get_user_data()
+
+    try:
+        target = float(input("Enter your target score (0-10): "))
+
+        if not 0 <= target <= 10:
+            print("Target score must be between 0 and 10.")
+            return
+
+        current_usage = numeric[1]
+        current_score = predict_score(numeric, categorical)
+
+        print("\n===== JOMO Goal Recommendation =====")
+        print(f"Current predicted score: {current_score:.2f}")
+        print(f"Target score: {target:.2f}")
+
+        if current_score >= target:
+            print("Your predicted score already meets your target!")
+            return
+
+        found = False
+
+        for hours in np.arange(
+            max(0, current_usage - 0.5), -0.01, -0.5
+        ):
+            numeric[1] = hours
+            score = predict_score(numeric, categorical)
+
+            if score >= target:
+                print(
+                    f"Suggested SNS usage target: "
+                    f"{hours:.1f} hours per day"
+                )
+                print(f"Predicted score: {score:.2f}")
+                found = True
+                break
+
+        if not found:
+            print(
+                "The model could not find a usage target "
+                "that reaches your requested score."
+            )
+
+        print(
+            "\nNote: This is a model-based estimate, "
+            "not medical advice."
+        )
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
 def main():
     while True:
         print("\n================================")
@@ -105,15 +158,18 @@ def main():
         print("================================")
         print("1. Predict Mental Health Score")
         print("2. Simulate SNS Usage Reduction")
-        print("3. Exit")
+        print("3. Find a JOMO Goal")
+        print("4. Exit")
 
-        choice = input("\nSelect a feature (1-3): ")
+        choice = input("\nSelect a feature (1-4): ")
 
         if choice == "1":
             predict_mode()
         elif choice == "2":
             simulation_mode()
         elif choice == "3":
+            goal_mode()
+        elif choice == "4":
             print("Thank you for using JOMO Coach!")
             break
         else:
